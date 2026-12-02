@@ -1,0 +1,26 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SystemCards from '../components/SystemCards.astro';
+import { getSystemNavigation } from '../utils/system-navigation';
+
+export async function getStaticPaths() {
+  return (await getSystemNavigation()).map((module) => ({
+    params: { module: module.slug },
+    props: { module },
+  }));
+}
+
+const { module } = Astro.props;
+---
+
+<StarlightPage frontmatter={{
+  title: module.label,
+  docType: 'module',
+  module: module.slug,
+  tableOfContents: false,
+  pagefind: false,
+  prev: false,
+  next: false,
+}}>
+  <SystemCards items={module.stories} />
+</StarlightPage>

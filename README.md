@@ -1,6 +1,6 @@
-# AgroDigital · Documentação
+# AgroDigital · Demonstração
 
-Documentação funcional e técnica viva do sistema AgroDigital.
+Demonstração para clientes com três módulos, duas histórias por módulo e busca no conteúdo das histórias.
 
 ## Estudar este repositório
 
@@ -52,6 +52,7 @@ title: Nome oficial do épico
 docType: requirement
 module: geral
 entity: nome-do-epico
+entityPlural: nomes dos épicos
 lifecycle: draft
 ```
 
@@ -60,8 +61,7 @@ alfabética por entidade são gerados automaticamente. Não é necessário edita
 `index.mdx` nem o `astro.config.mjs`. O campo `lifecycle` aceita `draft`,
 `ready` ou `published` e aparece como uma tag junto ao título do requisito.
 
-Os módulos reconhecidos estão em `src/config/system-modules.mjs`. Os 79 épicos
-identificados na Área de Trabalho do AgroDigital e seus ícones ficam catalogados em
+Os módulos reconhecidos estão em `src/config/system-modules.mjs`. Os ícones das entidades ficam catalogados em
 `src/config/entity-icons.mjs`; o campo `entity` seleciona automaticamente o SVG
 semântico em `public/icons/entidades/`.
 

@@ -12,7 +12,7 @@ package.json + astro.config.mjs
         │ configura Astro, Starlight, MDX e navegação
         ├── src/content.config.ts ── schema ── valida metadados
         ├── src/config/ ──────────── catálogos canônicos
-        ├── src/content/docs/ ───── requisitos e guias em Markdown/MDX
+        ├── src/content/docs/ ───── histórias de exemplo em Markdown/MDX
         ├── src/components/ ─────── integra conteúdo, busca e navegação
         │        ├── SystemModuleCards.astro ─ cartões da página inicial
         │        ├── RequirementComponent.astro ─ tabelas de componentes
@@ -26,16 +26,15 @@ scripts/sync-icon-catalog.mjs ─ gera SVGs e manifest.json dos catálogos
 
 ### 1. Entenda o produto deste repositório
 
-Leia `README.md`, `src/content/docs/sobre/modelo-de-conteudo.md` e a home em
-`src/content/docs/index.mdx`. Anote quais páginas são requisitos, quais são
-guias e de onde vêm os dados exibidos na navegação.
+Leia `README.md` e a home em `src/content/docs/index.mdx`. Siga os cartões
+até `src/pages/[module].astro` e veja como cada módulo lista suas histórias.
 
 ### 2. Entenda como o site inicia
 
 Leia `package.json`, `tsconfig.json` e `astro.config.mjs`. Siga as importações
 dos catálogos até a configuração do Starlight. Identifique os componentes
 substituídos (`SiteTitle`, `Search`, `PageTitle`, `MarkdownContent` e `Sidebar`),
-os redirects e o plugin do Vite. Confira `src/styles/tokens.css` depois de
+as rotas dos módulos e o plugin do Vite. Confira `src/styles/tokens.css` depois de
 entender a estrutura visual.
 
 ### 3. Entenda o contrato dos documentos
@@ -79,7 +78,7 @@ Escolha um bloco cercado por ```` ```componente ```` em um requisito. Siga
 `RequirementComponent.astro` (parâmetros e validação) →
 `component-library/definitions.ts` (campos construídos) → `FieldTable.astro`
 (apresentação), usando `field-types.ts` para os rótulos. Leia também
-`src/component-library/README.md` e `src/content/docs/sobre/componentes.mdx`.
+`src/component-library/README.md`.
 
 ### 7. Trace navegação, busca e ícones
 
@@ -127,8 +126,7 @@ npm run icons:sync          # regenerar ícones e manifesto
 rg "getCollection|componentFencePlugin|entityIconBySlug" src astro.config.mjs
 ```
 
-`src/content/docs/` contém atualmente poucos documentos de exemplo; as demais
-pastas de módulos ainda podem estar vazias. `public/icons/` contém muitos SVGs
+`src/content/docs/` contém as histórias dos módulos da demonstração. `public/icons/` contém muitos SVGs
 e deve ser entendido como catálogo de recursos, não como centenas de arquivos de
 lógica. Comece pelos pontos de entrada e retorne aos documentos conforme cada
 fluxo exigir.
@@ -142,7 +140,7 @@ mesmo os mais simples:
 - Configuração e validação: `src/content.config.ts`,
   `src/schemas/documentation.ts`, todos os arquivos de `src/config/` e
   `src/utils/content.ts`.
-- Componentes Astro: `BrandTitle`, `ComponentCatalog`, `DynamicSidebar`,
+- Componentes Astro: `BrandTitle`, `SystemCards`, `DynamicSidebar`,
   `EntityPageTitle`, `FieldTable`, `MarkdownContent`, `RequirementComponent`,
   `RequirementUserStory`, `Search`, `SearchDropdown` e `SystemModuleCards` em
   `src/components/`. Para cada arquivo, cubra frontmatter, HTML/Astro, scripts e

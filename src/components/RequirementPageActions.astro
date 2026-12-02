@@ -1,9 +1,4 @@
----
-import VersionHistory from './VersionHistory.astro';
----
-
 <div class="requirement-page-actions">
-  <VersionHistory />
   <button type="button" data-export-pdf>Exportar PDF</button>
 </div>
 
@@ -27,7 +22,6 @@ import VersionHistory from './VersionHistory.astro';
     gap: 0.65rem;
     margin-top: 1rem;
   }
-  .requirement-page-actions :global(version-history) { margin-top: 0; }
   button {
     min-height: 2.75rem;
     padding: 0.55rem 0.9rem;

@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import starlight from '@astrojs/starlight';
 import { systemModules } from './src/config/system-modules.mjs';
-import { componentCatalog } from './src/component-library/catalog.ts';
 import { componentFencePlugin } from './src/component-library/component-fence-plugin.mjs';
 
 // O Astro conecta a configuração do Starlight aos catálogos compartilhados do projeto.
@@ -10,14 +9,10 @@ const base = '/agrodigital-requirements';
 export default defineConfig({
   site: 'https://eu-thomaslopes.github.io',
   base,
-  redirects: {
-    '/geral': `${base}/geral/pessoa-fisica/`,
-    '/animal': `${base}/animal/exploracao-pecuaria/`,
-  },
   integrations: [
     starlight({
-      title: 'IMA AgroDigital · Documentação',
-      description: 'Referência funcional e técnica viva do sistema AgroDigital do IMA.',
+      title: 'AgroDigital · Demonstração',
+      description: 'Demonstração dos módulos e histórias de usuário do AgroDigital.',
       favicon: '/favicon.svg',
       locales: {
         root: {
@@ -34,30 +29,11 @@ export default defineConfig({
         Sidebar: './src/components/DynamicSidebar.astro',
       },
       sidebar: [
-        // Módulos e componentes da navegação são derivados de suas fontes canônicas.
         { label: 'Início', link: '/' },
-        {
-          label: 'Sistema',
-          collapsed: true,
-          items: systemModules.map((module) => ({
-            label: module.label,
-            collapsed: true,
-            items: [{ autogenerate: { directory: module.slug } }],
-          })),
-        },
-        {
-          label: 'Componentes',
-          collapsed: true,
-          items: componentCatalog.map((component) => ({
-            label: component.name,
-            link: `/sobre/componentes/#${component.id}`,
-          })),
-        },
-        {
-          label: 'Sobre a documentação',
-          collapsed: true,
-          items: [{ slug: 'sobre/modelo-de-conteudo' }],
-        },
+        ...systemModules.map(({ label, slug }) => ({
+          label,
+          items: [{ autogenerate: { directory: slug } }],
+        })),
       ],
       tableOfContents: {
         minHeadingLevel: 2,

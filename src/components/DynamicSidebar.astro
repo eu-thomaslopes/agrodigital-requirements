@@ -1,104 +1,110 @@
 ---
-import { getCollection } from 'astro:content';
-import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
-import { systemModules } from '../config/system-modules.mjs';
-import { getDocHref, getEntityIconUrl, getModuleIconUrl } from '../utils/content';
+import { Icon } from '@astrojs/starlight/components';
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import SystemIcon from './SystemIcon.astro';
+import { getDocHref, getIconUrl } from '../utils/content';
+import { getSystemNavigation } from '../utils/system-navigation';
 
-const documents = (await getCollection('docs'))
-  .filter((entry) => !entry.data.sidebar.hidden)
-  .map((entry) => ({
-    entry,
-    iconUrl: getEntityIconUrl(entry.data.entity, entry.data.icon),
-  }))
-  .filter((document) => Boolean(document.iconUrl));
-const entrySelectors = documents.map(
-  ({ entry }) => `.sidebar-content a[href='${getDocHref(entry.id)}']`,
-);
-const entryAssignments = documents
-  .map(
-    ({ entry, iconUrl }) =>
-      `.sidebar-content a[href='${getDocHref(entry.id)}'] { --sidebar-entry-icon: url('${iconUrl}'); }`,
-  )
-  .join('\n');
-
-// O catálogo também fornece ícones para categorias ainda sem documentos.
-const moduleIcons = systemModules.map((module) => ({
-  label: module.label,
-  iconUrl: getModuleIconUrl(module.slug),
-}));
-
-const sidebarIconStyles = `
-${entryAssignments}
-${entrySelectors.join(',\n')} {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-${entrySelectors.map((selector) => `${selector}::before`).join(',\n')} {
-  content: '';
-  flex: 0 0 auto;
-  width: 1.1rem;
-  height: 1.1rem;
-  background-color: currentColor;
-  mask: var(--sidebar-entry-icon) center / contain no-repeat;
-  -webkit-mask: var(--sidebar-entry-icon) center / contain no-repeat;
-}
-.sidebar-content .sidebar-module-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.sidebar-content .sidebar-module-label::before {
-  content: '';
-  flex: 0 0 auto;
-  width: 1.05rem;
-  height: 1.05rem;
-  background-color: var(--sl-color-text-accent);
-  mask: var(--sidebar-module-icon) center / contain no-repeat;
-  -webkit-mask: var(--sidebar-module-icon) center / contain no-repeat;
-}`;
+const { entry } = Astro.locals.starlightRoute;
+const modules = await getSystemNavigation();
+const homeHref = getDocHref('index');
+const onHome = getDocHref(entry.id) === homeHref;
 ---
 
-<DefaultSidebar />
-<style is:inline set:html={sidebarIconStyles}></style>
-<script type="application/json" id="sidebar-module-icons" set:html={JSON.stringify(moduleIcons)} />
+<div class="system-menu">
+  <a class="menu-row home-row" href={homeHref} aria-current={onHome ? 'page' : undefined}>
+    <SystemIcon url={getIconUrl('home')} /> Início
+  </a>
+  <div class="menu-heading">Sistema</div>
+  <ul class="module-list">
+    {modules.map((module) => {
+      const active = module.slug === entry.data.module;
+      const current = active && entry.data.docType === 'module';
+      return (
+        <li>
+          <a class="menu-row module-row" href={module.href}
+            aria-current={current ? 'page' : active ? 'location' : undefined}>
+            <span class="module-icon"><SystemIcon url={module.iconUrl} /></span>
+            <span>{module.label}</span>
+            <Icon name="right-caret" class="module-arrow" size="1.1rem" />
+          </a>
+          {active && (
+            <ul class="story-list" aria-label={`Histórias de ${module.label}`}>
+              {module.stories.map((story) => (
+                <li>
+                  <a href={story.href} aria-current={entry.id === story.id ? 'page' : undefined}>
+                    {story.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</div>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
 
-<script>
-  const initializeSidebar = () => {
-    const moduleIcons: { label: string; iconUrl: string }[] = JSON.parse(
-      document.getElementById('sidebar-module-icons')?.textContent ?? '[]',
-    );
-    const iconsByLabel = new Map(moduleIcons.map((module) => [module.label, module.iconUrl]));
-    for (const content of document.querySelectorAll<HTMLElement>('.sidebar-content')) {
-      for (const label of content.querySelectorAll<HTMLElement>('details > summary .group-label > .large')) {
-        const iconUrl = iconsByLabel.get(label.textContent?.trim() ?? '');
-        if (!iconUrl) continue;
-        label.classList.add('sidebar-module-label');
-        label.style.setProperty('--sidebar-module-icon', `url('${iconUrl}')`);
-      }
-
-      // Move the existing preferences so visual and keyboard order both start with the theme.
-      const preferences = content.querySelector('.mobile-preferences')?.parentElement;
-      if (preferences?.parentElement === content) content.prepend(preferences);
-
-      // Keep only the current page's ancestors open, overriding restored desktop state.
-      for (const group of content.querySelectorAll<HTMLDetailsElement>('details')) {
-        group.open = Boolean(group.querySelector('a[aria-current="page"]'));
-      }
-
-      if (!content.dataset.mobileNavigationReady) {
-        content.dataset.mobileNavigationReady = 'true';
-        content.addEventListener('click', (event) => {
-          const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-          if (link && matchMedia('(max-width: 49.99rem)').matches) {
-            const sidebar = content.closest<HTMLElement>('#starlight__sidebar');
-            if (sidebar?.matches(':popover-open')) sidebar.hidePopover();
-          }
-        });
-      }
-    }
-  };
-
-  initializeSidebar();
-  document.addEventListener('astro:page-load', initializeSidebar);
-</script>
+<style>
+  .system-menu ul { list-style: none; margin: 0; padding: 0; }
+  .menu-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.75rem 0.75rem 0.75rem;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .menu-heading::after { content: ''; flex: 1; border-top: 1px solid var(--sl-color-hairline-light); }
+  .module-list {
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: var(--ima-radius-md);
+    background: var(--sl-color-black);
+    box-shadow: var(--ima-shadow-sm);
+  }
+  .module-list > li { padding: 0.25rem; }
+  .module-list > li + li { border-top: 1px solid var(--sl-color-hairline-light); }
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.8rem;
+    color: var(--sl-color-white);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .module-icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: var(--ima-radius-xs);
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .module-arrow { margin-inline-start: auto; color: var(--sl-color-gray-3); }
+  .system-menu .menu-row[aria-current] {
+    background: var(--ima-green-500);
+    color: white;
+    box-shadow: none;
+  }
+  .menu-row[aria-current] .module-icon { color: inherit; background: rgb(255 255 255 / 15%); }
+  .menu-row[aria-current] .module-arrow { color: inherit; transform: rotate(90deg); }
+  .system-menu .story-list { margin: 0.35rem 0.45rem 0.45rem 1.9rem; border-inline-start: 1px solid var(--sl-color-hairline-light); }
+  .story-list a {
+    display: block;
+    margin-inline-start: 0.35rem;
+    padding: 0.55rem 0.7rem;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  .story-list a[aria-current] { font-weight: 700; }
+</style>

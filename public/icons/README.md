@@ -5,7 +5,7 @@ Os ícones desta pasta foram extraídos da coleção indicada em
 
 ## Ícones por entidade
 
-Use os 79 arquivos de `entidades/` nos cadastros. O nome de cada arquivo
+Use os arquivos de `entidades/` nos cadastros. O nome de cada arquivo
 acompanha o valor `entity` definido no front matter dos requisitos. O catálogo
 completo e a associação ao ícone Lucide original ficam em
 `src/config/entity-icons.mjs` e em `manifest.json`.
@@ -14,7 +14,6 @@ completo e a associação ao ícone Lucide original ficam em
 | --- | --- | --- |
 | Pessoa física | `entidades/pessoa-fisica.svg` | `UserRound` |
 | Pessoa jurídica | `entidades/pessoa-juridica.svg` | `IdCard` |
-| Estabelecimento agropecuário | `entidades/estabelecimento-agropecuario.svg` | `BriefcaseBusiness` |
 | Exploração pecuária | `entidades/exploracao-pecuaria.svg` | `Hexagon` |
 
 Exemplo em HTML:
@@ -34,5 +33,5 @@ padrão definida pelo contexto do SVG.
 os aliases e a versão de origem. A licença original está em
 `LICENSE-lucide.txt`.
 
-`modulos/` contém os dez ícones de módulo. Para recriar todos os aliases
+`modulos/` contém os ícones dos módulos da demonstração. Para recriar todos os aliases
 semânticos depois de atualizar os catálogos, execute `npm run icons:sync`.

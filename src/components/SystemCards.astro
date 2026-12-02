@@ -1,0 +1,66 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import SystemIcon from './SystemIcon.astro';
+
+interface Props {
+  items: { label: string; href: string; iconUrl?: string; description?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="system-cards">
+  {items.map(({ label, href, iconUrl, description }) => (
+    <li>
+      <a href={href}>
+        {iconUrl && <span class="icon-tile"><SystemIcon url={iconUrl} /></span>}
+        <span class="card-label">
+          <strong>{label}</strong>
+          {description && <small>{description}</small>}
+        </span>
+        <Icon name="right-caret" class="card-arrow" size="1.15rem" />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .system-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+  }
+  .system-cards li { margin: 0; }
+  .system-cards a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    min-height: 6rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: var(--ima-radius-md);
+    background: var(--sl-color-black);
+    box-shadow: var(--ima-shadow-sm);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .system-cards a:hover, .system-cards a:focus-visible {
+    border-color: var(--sl-color-text-accent);
+    box-shadow: var(--ima-shadow-md);
+  }
+  .icon-tile {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: var(--ima-radius-sm);
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .card-label { display: grid; gap: 0.15rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .card-label small { color: var(--sl-color-gray-3); }
+  .card-arrow { color: var(--sl-color-text-accent); }
+</style>

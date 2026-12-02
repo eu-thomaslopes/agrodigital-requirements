@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getSystemStories } from '../utils/system-navigation';
 import { Icon } from '@astrojs/starlight/components';
 import { getDocHref } from '../utils/content';
 
@@ -10,16 +10,16 @@ const normalizeSearchText = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('pt-BR');
 
-const entries = await getCollection('docs');
+const entries = await getSystemStories();
 const documents = entries
-  .filter((entry) => entry.id !== '404' && entry.data.pagefind !== false)
+  .filter((entry) => entry.data.pagefind !== false)
   .map((entry) => {
     const title = entry.data.title;
 
     return {
       title,
       url: getDocHref(entry.id),
-      searchText: normalizeSearchText(`${title} ${entry.body ?? ''}`),
+      searchText: normalizeSearchText(`${title} ${entry.data.usID?.join(' ') ?? ''} ${entry.body ?? ''}`),
     };
   });
 
@@ -32,13 +32,13 @@ const serializedDocuments = JSON.stringify(documents).replace(/</g, '\\u003c');
       <button type="button" class="search-trigger" data-search-trigger aria-label="Abrir pesquisa">
         <Icon name="magnifier" />
       </button>
-      <label class="sr-only" for="agrodigital-search-input">Pesquisar na documentação</label>
+      <label class="sr-only" for="agrodigital-search-input">Pesquisar nas histórias</label>
       <input
         id="agrodigital-search-input"
         type="search"
         inputmode="search"
         autocomplete="off"
-        placeholder="Pesquisar"
+        placeholder="Pesquisar nas histórias"
         aria-expanded="false"
         aria-controls="agrodigital-search-results"
         data-search-input
@@ -53,7 +53,7 @@ const serializedDocuments = JSON.stringify(documents).replace(/</g, '\\u003c');
 
     <section class="search-dropdown" data-search-dropdown hidden aria-label="Resultados da pesquisa">
       <p class="search-status" data-search-status aria-live="polite">
-        Digite para pesquisar em toda a documentação.
+        Digite para pesquisar nas histórias.
       </p>
       <ul id="agrodigital-search-results" class="search-results" data-search-results></ul>
     </section>
@@ -129,7 +129,7 @@ const serializedDocuments = JSON.stringify(documents).replace(/</g, '\\u003c');
         results.replaceChildren();
 
         if (!query) {
-          status.textContent = 'Digite para pesquisar em toda a documentação.';
+          status.textContent = 'Digite para pesquisar nas histórias.';
           return;
         }
 

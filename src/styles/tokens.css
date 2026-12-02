@@ -205,18 +205,11 @@ header.header {
 
 .sidebar-pane {
   border-inline-end-color: var(--sl-color-hairline-light);
+  background: color-mix(in srgb, var(--sl-color-bg) 72%, var(--sl-color-bg-sidebar));
 }
 
 .sidebar-content {
   padding-top: 1.25rem;
-}
-
-.sidebar-content summary {
-  border-radius: var(--ima-radius-xs);
-}
-
-.sidebar-content summary:hover {
-  background: color-mix(in srgb, var(--sl-color-accent-low) 58%, transparent);
 }
 
 .sidebar-content a {
@@ -419,10 +412,6 @@ header.header {
   overflow: visible;
 }
 
-@media screen {
-  .sl-markdown-content .history-source { display: none !important; }
-}
-
 .sl-markdown-content :is(th, td) {
   min-width: 6rem;
   padding: 0.85rem 1rem;
@@ -564,11 +553,6 @@ header.header {
   font-size: var(--sl-text-xs);
   font-weight: 700;
   line-height: 1.35;
-  text-decoration: none;
-}
-
-.sl-markdown-content .requirement-component-badge:hover {
-  background: var(--ima-interactive-hover-bg);
   text-decoration: none;
 }
 
